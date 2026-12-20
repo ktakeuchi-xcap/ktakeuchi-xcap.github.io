@@ -81,6 +81,12 @@ button:active:not(:disabled){transform:scale(.96)}
 .recipe .meta{color:var(--muted);font-size:10.5px;margin-top:2px;line-height:1.6}
 .recipe .meta .lack{color:var(--down)}
 .craft{background:var(--accent);color:var(--on-accent)}
+.detail{background:linear-gradient(160deg,#22384A,#1B2A35);border:2px solid var(--accent);border-top:0;border-radius:0 0 20px 20px;padding:12px 16px 14px;margin:-10px 0 8px}
+.detail svg.chart{height:84px}
+.item.open,.recipe.open{border:2px solid var(--accent);border-bottom:0;border-radius:20px 20px 0 0;margin-bottom:10px}
+.recipe{cursor:pointer;border:2px solid transparent}
+.detail .row{display:flex;justify-content:space-between;align-items:baseline}
+.mini{font-size:10.5px;color:var(--muted);line-height:1.7}
 </style>
 </head>
 <body>
@@ -88,7 +94,7 @@ button:active:not(:disabled){transform:scale(.96)}
   <header>
     <div class="brand">
       <div class="emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#E3B341" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v13"/><path d="M12 4l6 8H12"/><path d="M12 7L7 13h5"/><path d="M4 17c2 1.6 4 1.6 6 0s4-1.6 6 0 3 1.4 4 .6"/></svg></div>
-      <h1>潮風商会<small>仮称 ・ フェーズ0 v0.2</small></h1>
+      <h1>潮風商会<small>仮称 ・ フェーズ0 v0.2.1</small></h1>
     </div>
     <div class="day" id="day"></div>
   </header>
@@ -112,17 +118,9 @@ button:active:not(:disabled){transform:scale(.96)}
 
   <section class="card" id="order-card"></section>
 
-  <section class="card">
-    <div class="chart-head">
-      <div><span class="label">価格チャート（市場の基準価格）</span><div class="sub" id="chart-name"></div></div>
-      <span class="badge" id="chart-badge"></span>
-    </div>
-    <svg class="chart" id="chart" viewBox="0 0 320 96" preserveAspectRatio="none" aria-label="価格チャート"></svg>
-    <div class="label" id="chart-meta"></div>
-  </section>
 
   <h2 class="sec">市場 <span class="label">仕入れと売却</span></h2>
-  <p class="hint">価格は3つあるよ。真ん中が市場の基準価格で、<b>買値</b>は基準の5%高（買うとき払う額）、<b>売値</b>は基準の5%安（売るともらえる額）。この差が市場の手数料で、買ってすぐ売ると少し損する。だから値上がりか、加工か、注文で稼ぐのが商人の仕事だよ。</p>
+  <p class="hint">価格は3つあるよ。真ん中が市場の基準価格で、<b>買値</b>は基準の5%高（買うとき払う額）、<b>売値</b>は基準の5%安（売るともらえる額）。この差が市場の手数料で、買ってすぐ売ると少し損する。だから値上がりか、加工か、注文で稼ぐのが商人の仕事だよ。品目をタップすると、その場で価格チャートが開くよ。</p>
   <div id="items"></div>
 
   <h2 class="sec">工房 <span class="label">素材を組み合わせて加工品を作る</span></h2>
@@ -341,6 +339,17 @@ function spark(hist){
        + '<polyline points="'+line+'" fill="none" stroke="#E3B341" stroke-width="2.5" stroke-linejoin="round"/>';
 }
 
+function detailHtml(id){
+  const g = goodOf(id), it = itemOf(id);
+  const d = (it.price - it.prev) / it.prev * 100;
+  const lo = Math.min(...it.hist), hi = Math.max(...it.hist);
+  return '<div class="detail"><div class="row"><span class="label">価格チャート（基準価格・直近'+it.hist.length+'日）</span>'
+    + '<span class="badge '+(d>=0?'up':'down')+'">'+(d>=0?'▲ +':'▼ ')+d.toFixed(1)+'%</span></div>'
+    + '<svg class="chart" viewBox="0 0 320 96" preserveAspectRatio="none">'+spark(it.hist)+'</svg>'
+    + '<div class="mini">現在 '+fmt(it.price)+' ／ 買値 '+fmt(buyPrice(id))+' ／ 売値 '+fmt(sellPrice(id))
+    + ' ／ 基準 '+fmt(g.base)+'<br>期間安値 '+fmt(lo)+' 〜 高値 '+fmt(hi)
+    + ' ／ 保有 '+it.hold+'個'+(it.hold?'（平均原価 '+fmt(it.avg)+'）':'')+'</div></div>';
+}
 function render(){
   const w = netWorth();
   document.getElementById("day").textContent = Math.min(state.day, GOAL_DAYS) + " / " + GOAL_DAYS + "日目";
@@ -366,18 +375,6 @@ function render(){
   const fb = document.getElementById("fulfill");
   if(fb) fb.addEventListener("click", fulfillOrder);
 
-  // チャート
-  const sg = goodOf(selected), si = itemOf(selected);
-  const diff = (si.price - si.prev) / si.prev * 100;
-  document.getElementById("chart-name").textContent = sg.name + " " + fmt(si.price);
-  const badge = document.getElementById("chart-badge");
-  badge.textContent = (diff>=0?"▲ +":"▼ ") + diff.toFixed(1) + "%";
-  badge.className = "badge " + (diff>=0?"up":"down");
-  document.getElementById("chart").innerHTML = spark(si.hist);
-  document.getElementById("chart-meta").textContent =
-    "買値 " + fmt(buyPrice(selected)) + " ／ 売値 " + fmt(sellPrice(selected)) +
-    " ／ 基準 " + fmt(sg.base) + " ／ 保有 " + si.hold + "個" +
-    (si.hold ? "（平均原価 " + fmt(si.avg) + "）" : "");
 
   // 市場
   document.getElementById("items").innerHTML = GOODS.filter(g=>!g.crafted).map(g=>{
@@ -385,7 +382,7 @@ function render(){
     const d = (it.price - it.prev) / it.prev * 100;
     const canBuy = state.cash >= buyPrice(g.id) && !state.done;
     const canSell = it.hold > 0 && !state.done;
-    return '<div class="item'+(g.id===selected?' selected':'')+'" data-id="'+g.id+'">'
+    return '<div class="item'+(g.id===selected?' open':'')+'" data-id="'+g.id+'">'
       + icon(g)
       + '<div class="info"><div class="name">'+g.name+'</div>'
       + '<div class="meta">保有 '+it.hold+'個'+(it.hold?' ／ 平均原価 '+fmt(it.avg):'')+'</div>'
@@ -394,7 +391,7 @@ function render(){
       + '<div class="bs">売値 <b>'+fmt(sellPrice(g.id))+'</b></div></div>'
       + '<div class="btns"><button class="buy" data-buy="'+g.id+'"'+(canBuy?'':' disabled')+'>買う</button>'
       + '<button class="sell" data-sell="'+g.id+'"'+(canSell?'':' disabled')+'>売る</button></div>'
-      + '</div>';
+      + '</div>' + (g.id===selected ? detailHtml(g.id) : '');
   }).join("");
 
   // 工房
@@ -407,18 +404,18 @@ function render(){
     }).join(' ＋ ');
     const matCost = Object.entries(r.needs).reduce((s,[mid,need])=>s + buyPrice(mid)*need, 0);
     const canCraft = Object.entries(r.needs).every(([mid,need])=>itemOf(mid).hold >= need) && !state.done;
-    return '<div class="recipe" data-id="'+g.id+'">'
+    return '<div class="recipe'+(g.id===selected?' open':'')+'" data-id="'+g.id+'">'
       + icon(g)
       + '<div class="info"><div class="name">'+g.name+' <span class="label">保有 '+it.hold+'個</span></div>'
       + '<div class="meta">'+needsHtml+'<br>素材の買値合計 '+fmt(matCost)+' → 売値 <b style="color:var(--accent)">'+fmt(sellPrice(g.id))+'</b></div></div>'
       + '<div class="btns"><button class="craft" data-craft="'+g.id+'"'+(canCraft?'':' disabled')+'>作る</button>'
       + '<button class="sell" data-sell="'+g.id+'"'+((it.hold>0 && !state.done)?'':' disabled')+'>売る</button></div>'
-      + '</div>';
+      + '</div>' + (g.id===selected ? detailHtml(g.id) : '');
   }).join("");
 
   document.querySelectorAll(".item,.recipe").forEach(el=>el.addEventListener("click",e=>{
     if(e.target.tagName === "BUTTON") return;
-    selected = el.dataset.id; render();
+    selected = (selected === el.dataset.id) ? null : el.dataset.id; render();
   }));
   document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(b.dataset.buy)));
   document.querySelectorAll("[data-sell]").forEach(b=>b.addEventListener("click",()=>sell(b.dataset.sell)));
