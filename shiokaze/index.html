@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>潮風商会（仮）— 港町市場プロトタイプ</title>
-<meta name="description" content="価格が需給で動く港町市場で売買する、経営シミュレーションRPGのフェーズ0プロトタイプ">
+<meta name="description" content="価格が需給で動く港町市場で仕入れて、加工して、売る。経営シミュレーションRPGのプロトタイプ">
 <style>
 /* Tokens: DESIGN.md の写し */
 :root{
@@ -13,13 +13,20 @@
   --up:#5BD68A; --down:#FF8A7A;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:13px}
+body{margin:0;color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:13px;
+  background:
+    radial-gradient(600px 300px at 85% -60px, rgba(227,179,65,.14), transparent 60%),
+    radial-gradient(700px 420px at -10% 30%, rgba(64,145,168,.16), transparent 60%),
+    var(--bg)}
 main{max-width:480px;margin:0 auto;padding:16px 16px 112px}
-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
-h1{font-size:22px;margin:0;font-weight:800}
-h1 small{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
-.day{color:var(--muted);font-size:12px}
-.card{background:var(--surface);border-radius:20px;padding:16px;margin-bottom:12px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.emblem{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#2A4356,#16262F);display:grid;place-items:center;flex:none}
+.emblem svg{width:26px;height:26px}
+h1{font-size:22px;margin:0;font-weight:800;line-height:1.1}
+h1 small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:2px;letter-spacing:.08em}
+.day{color:var(--muted);font-size:12px;background:var(--surface);padding:6px 12px;border-radius:999px;font-weight:700}
+.card{background:linear-gradient(160deg,#1E303D,var(--surface));border-radius:20px;padding:16px;margin-bottom:12px}
 .label{font-size:11px;color:var(--muted)}
 .big{font-size:32px;font-weight:800;line-height:1.15}
 .big small{font-size:13px;color:var(--muted);font-weight:400}
@@ -27,24 +34,31 @@ h1 small{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
 .grid .card{margin-bottom:0}
 .sub{font-size:18px;font-weight:700}
 .progress{height:8px;background:var(--surface-muted);border-radius:999px;margin-top:10px;overflow:hidden}
-.progress i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#C7932B,var(--accent));border-radius:999px;transition:width .4s}
 .news{font-size:13px;line-height:1.6}
 .news b{color:var(--accent)}
+h2.sec{font-size:15px;margin:18px 2px 8px;display:flex;align-items:center;gap:8px}
+h2.sec .label{font-weight:400}
 .chart-head{display:flex;justify-content:space-between;align-items:baseline}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--surface-muted)}
 .badge.up{color:var(--up)} .badge.down{color:var(--down)}
-svg{width:100%;height:96px;display:block;margin-top:8px}
-.item{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:20px;padding:12px 14px;margin-bottom:8px;cursor:pointer;border:2px solid transparent}
+svg.chart{width:100%;height:96px;display:block;margin-top:8px}
+.item{display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,#1E303D,var(--surface));border-radius:20px;padding:11px 12px;margin-bottom:8px;cursor:pointer;border:2px solid transparent}
 .item.selected{border-color:var(--accent)}
+.icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none}
+.icon svg{width:26px;height:26px}
 .item .info{flex:1;min-width:0}
 .item .name{font-weight:700;font-size:14px}
-.item .meta{color:var(--muted);font-size:11px;margin-top:2px}
-.item .price{text-align:right}
-.item .price .p{font-size:17px;font-weight:800}
-button{font:inherit;border:0;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer}
+.item .meta{color:var(--muted);font-size:10.5px;margin-top:2px;line-height:1.5}
+.item .price{text-align:right;flex:none}
+.item .price .p{font-size:15px;font-weight:800}
+.item .price .bs{font-size:10.5px;color:var(--muted);margin-top:1px}
+.item .price .bs b{color:var(--text)}
+.btns{display:flex;flex-direction:column;gap:5px;flex:none}
+button{font:inherit;border:0;border-radius:999px;padding:8px 15px;font-weight:700;cursor:pointer}
 .buy{background:var(--accent);color:var(--on-accent)}
 .sell{background:var(--surface-muted);color:var(--text)}
-button:disabled{opacity:.35;cursor:default}
+button:disabled{opacity:.32;cursor:default}
 button:active:not(:disabled){transform:scale(.96)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .bar-in{max-width:480px;margin:0 auto;display:flex;gap:8px;align-items:center}
@@ -57,17 +71,30 @@ button:active:not(:disabled){transform:scale(.96)}
 .reset{background:none;color:var(--muted);font-size:11px;text-decoration:underline;padding:4px}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-70px);background:var(--surface-muted);color:var(--text);padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;transition:transform .25s;z-index:9;white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0)}
+.order{display:flex;align-items:center;gap:12px}
+.order .info{flex:1}
+.order .title{font-weight:700;font-size:14px}
+.order .meta{color:var(--muted);font-size:11px;margin-top:2px;line-height:1.6}
+.recipe{display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,#1E303D,var(--surface));border-radius:20px;padding:11px 12px;margin-bottom:8px}
+.recipe .info{flex:1;min-width:0}
+.recipe .name{font-weight:700;font-size:14px}
+.recipe .meta{color:var(--muted);font-size:10.5px;margin-top:2px;line-height:1.6}
+.recipe .meta .lack{color:var(--down)}
+.craft{background:var(--accent);color:var(--on-accent)}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>潮風商会<small>仮称・フェーズ0</small></h1>
+    <div class="brand">
+      <div class="emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#E3B341" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v13"/><path d="M12 4l6 8H12"/><path d="M12 7L7 13h5"/><path d="M4 17c2 1.6 4 1.6 6 0s4-1.6 6 0 3 1.4 4 .6"/></svg></div>
+      <h1>潮風商会<small>仮称 ・ フェーズ0 v0.2</small></h1>
+    </div>
     <div class="day" id="day"></div>
   </header>
 
   <section class="card">
-    <div class="label">総資産（現金＋在庫評価）</div>
+    <div class="label">総資産（現金＋在庫の売値評価）</div>
     <div class="big" id="networth"></div>
     <div class="label" id="goal-label"></div>
     <div class="progress"><i id="goal-bar"></i></div>
@@ -75,7 +102,7 @@ button:active:not(:disabled){transform:scale(.96)}
 
   <div class="grid" style="margin-bottom:12px">
     <section class="card"><div class="label">現金</div><div class="sub" id="cash"></div></section>
-    <section class="card"><div class="label">在庫評価</div><div class="sub" id="stockval"></div></section>
+    <section class="card"><div class="label">在庫評価（売値）</div><div class="sub" id="stockval"></div></section>
   </div>
 
   <section class="card">
@@ -83,19 +110,26 @@ button:active:not(:disabled){transform:scale(.96)}
     <div class="news" id="news"></div>
   </section>
 
+  <section class="card" id="order-card"></section>
+
   <section class="card">
     <div class="chart-head">
-      <div><span class="label">価格チャート</span><div class="sub" id="chart-name"></div></div>
+      <div><span class="label">価格チャート（市場の基準価格）</span><div class="sub" id="chart-name"></div></div>
       <span class="badge" id="chart-badge"></span>
     </div>
-    <svg id="chart" viewBox="0 0 320 96" preserveAspectRatio="none" aria-label="価格チャート"></svg>
+    <svg class="chart" id="chart" viewBox="0 0 320 96" preserveAspectRatio="none" aria-label="価格チャート"></svg>
     <div class="label" id="chart-meta"></div>
   </section>
 
-  <p class="hint">安いときに買って、高いときに売る。あなたの売買も価格を動かすよ。品目をタップするとチャートが切り替わる。</p>
+  <h2 class="sec">市場 <span class="label">仕入れと売却</span></h2>
+  <p class="hint">価格は3つあるよ。真ん中が市場の基準価格で、<b>買値</b>は基準の5%高（買うとき払う額）、<b>売値</b>は基準の5%安（売るともらえる額）。この差が市場の手数料で、買ってすぐ売ると少し損する。だから値上がりか、加工か、注文で稼ぐのが商人の仕事だよ。</p>
   <div id="items"></div>
 
-  <section class="card">
+  <h2 class="sec">工房 <span class="label">素材を組み合わせて加工品を作る</span></h2>
+  <p class="hint">加工品は素材の合計より高く売れる。安い素材を仕入れて加工するのが、価格の上下に頼らない稼ぎ方だよ。</p>
+  <div id="recipes"></div>
+
+  <section class="card" style="margin-top:14px">
     <div class="label">取引と市況の記録</div>
     <div class="log" id="log"></div>
     <button class="reset" id="reset">最初からやり直す</button>
@@ -110,50 +144,103 @@ button:active:not(:disabled){transform:scale(.96)}
 
 <script>
 "use strict";
-// 潮風商会（仮）フェーズ0: NPC需給市場で売買するだけのプロトタイプ
+// 潮風商会（仮）v0.2: 市場（買値/売値）＋加工（工房）＋注文
 const GOODS = [
-  {id:"salt",  name:"海塩",     base:40,  vol:.10},
-  {id:"fish",  name:"干し魚",   base:90,  vol:.16},
-  {id:"wheat", name:"小麦",     base:60,  vol:.12},
-  {id:"wood",  name:"船材木",   base:140, vol:.14},
-  {id:"iron",  name:"鉄鉱石",   base:220, vol:.18},
-  {id:"herb",  name:"薬草",     base:180, vol:.24},
-  {id:"glass", name:"ガラス玉", base:320, vol:.22},
-  {id:"spice", name:"香辛料",   base:520, vol:.28},
+  {id:"salt",  name:"海塩",     base:40,  vol:.10, hue:"#DCE9EE"},
+  {id:"fish",  name:"干し魚",   base:90,  vol:.16, hue:"#7FB6C9"},
+  {id:"wheat", name:"小麦",     base:60,  vol:.12, hue:"#E3C878"},
+  {id:"wood",  name:"船材木",   base:140, vol:.14, hue:"#C99A6B"},
+  {id:"iron",  name:"鉄鉱石",   base:220, vol:.18, hue:"#A8B0BA"},
+  {id:"herb",  name:"薬草",     base:180, vol:.24, hue:"#8FD0A0"},
+  {id:"glass", name:"ガラス玉", base:320, vol:.22, hue:"#A8C8E8"},
+  {id:"spice", name:"香辛料",   base:520, vol:.28, hue:"#E89A6B"},
+  {id:"saltfish", name:"塩漬け魚", base:340, vol:.18, hue:"#9AD0C2", crafted:true},
+  {id:"potion",   name:"潮の回復薬", base:920, vol:.22, hue:"#7FE0C8", crafted:true},
+  {id:"shipgear", name:"船具一式", base:680, vol:.16, hue:"#D8B878", crafted:true},
+  {id:"spicebread", name:"香辛パン", base:1020, vol:.24, hue:"#F0B878", crafted:true},
 ];
+const RECIPES = [
+  {out:"saltfish",   needs:{fish:2, salt:1}},
+  {out:"shipgear",   needs:{wood:2, iron:1}},
+  {out:"potion",     needs:{herb:2, glass:1}},
+  {out:"spicebread", needs:{wheat:3, spice:1}},
+];
+const ICONS = {
+  salt:'<path d="M4 18l4-7 4 4 3-5 5 8z"/><path d="M4 18h16"/>',
+  fish:'<path d="M3 12c3-4 7-6 11-6 3 0 5 2 7 6-2 4-4 6-7 6-4 0-8-2-11-6z"/><circle cx="16.5" cy="10.5" r=".6" fill="currentColor"/><path d="M3 12l-1-4M3 12l-1 4"/>',
+  wheat:'<path d="M12 21V9"/><path d="M12 9C12 6 10 4 7 3c0 3 2 5 5 6z"/><path d="M12 9c0-3 2-5 5-6 0 3-2 5-5 6z"/><path d="M12 14c0-3-2-5-5-6 0 3 2 5 5 6z"/><path d="M12 14c0-3 2-5 5-6 0 3-2 5-5 6z"/>',
+  wood:'<circle cx="7" cy="12" r="4"/><circle cx="7" cy="12" r="1.6"/><path d="M7 8h11a4 4 0 010 8H7"/>',
+  iron:'<path d="M5 18l2-9 6-4 6 5-2 8z"/><path d="M7 9l5 3 7-2M12 12l-1 6"/>',
+  herb:'<path d="M12 21c0-6 1-10 6-15-1 8-2 12-6 15z"/><path d="M12 21c0-5-1-8-5-12 0 6 1 10 5 12z"/><path d="M12 21v-6"/>',
+  glass:'<circle cx="12" cy="12" r="7"/><path d="M8.5 9a4 4 0 013-2.4"/><path d="M18 4l.6 1.8L20.5 6.5l-1.9.7L18 9l-.6-1.8L15.5 6.5l1.9-.7z"/>',
+  spice:'<path d="M8 8h8l1 12H7z"/><path d="M9 8V5h6v3"/><path d="M9.5 14h5"/>',
+  saltfish:'<path d="M3 13c3-4 7-6 11-6 3 0 5 2 7 6-2 4-4 6-7 6-4 0-8-2-11-6z"/><path d="M7 4l.5 1.5L9 6l-1.5.5L7 8l-.5-1.5L5 6l1.5-.5zM16 3l.5 1.5L18 5l-1.5.5L16 7l-.5-1.5L14 5l1.5-.5z"/>',
+  potion:'<path d="M10 3h4M11 3v5l-4 6a5 5 0 004 8h2a5 5 0 004-8l-4-6V3"/><path d="M8 15h8"/><circle cx="11" cy="18" r=".7" fill="currentColor"/><circle cx="14" cy="19.5" r=".7" fill="currentColor"/>',
+  shipgear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/>',
+  spicebread:'<path d="M4 15a8 6 0 0116 0v4H4z"/><path d="M8 12l2 2M12 11l2 2M16 12l2 2"/>',
+};
+function icon(g, size){
+  return '<span class="icon" style="background:color-mix(in srgb,'+g.hue+' 18%,#1B2A35);color:'+g.hue+'">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ICONS[g.id]+'</svg></span>';
+}
 const EVENTS = [
-  {text:"<b>祭りが近い。</b>干し魚と香辛料の需要が跳ね上がっている。", fx:{fish:1.35, spice:1.3}},
+  {text:"<b>祭りが近い。</b>干し魚と香辛料の需要が跳ね上がっている。", fx:{fish:1.35, spice:1.3, spicebread:1.25}},
   {text:"<b>豊漁だ。</b>干し魚が市場にあふれて値崩れしている。", fx:{fish:.62}},
   {text:"<b>嵐で船が遅れている。</b>輸入品の香辛料とガラス玉が品薄だ。", fx:{spice:1.45, glass:1.3}},
-  {text:"<b>鉱山で事故。</b>鉄鉱石の供給が止まり、価格が上がっている。", fx:{iron:1.5}},
-  {text:"<b>疫病の噂。</b>薬草を買い占める動きが出ている。", fx:{herb:1.55}},
-  {text:"<b>大工仕事が盛んだ。</b>船材木の引き合いが強い。", fx:{wood:1.35}},
+  {text:"<b>鉱山で事故。</b>鉄鉱石の供給が止まり、価格が上がっている。", fx:{iron:1.5, shipgear:1.2}},
+  {text:"<b>疫病の噂。</b>薬草と回復薬を買い占める動きが出ている。", fx:{herb:1.55, potion:1.4}},
+  {text:"<b>大工仕事が盛んだ。</b>船材木と船具の引き合いが強い。", fx:{wood:1.35, shipgear:1.3}},
   {text:"<b>豊作の知らせ。</b>小麦が安くなっている。", fx:{wheat:.68}},
   {text:"<b>塩田が好調。</b>海塩の供給が増えている。", fx:{salt:.7}},
   {text:"<b>他都市から商隊が到着。</b>ガラス玉が大量に出回っている。", fx:{glass:.6}},
   {text:"穏やかな一日。市場は落ち着いている。", fx:{}},
 ];
-const GOAL_DAYS = 30, GOAL_WORTH = 30000, START_CASH = 10000;
+const CLIENTS = ["港の食堂","出航前の船長","町の薬屋","祭りの屋台","造船所の親方","旅の商隊"];
+const GOAL_DAYS = 30, GOAL_WORTH = 30000, START_CASH = 10000, SPREAD = .05;
 const KEY = "shiokaze-shokai-phase0-v1";
 let qty = 5, selected = "fish", state;
 
+function seedHist(g){
+  const hist = []; let p = g.base * (0.85 + Math.random() * 0.3);
+  for(let i=0;i<14;i++){ hist.push(p); p = Math.max(1, p * (1 + (Math.random()-.5)*2*g.vol + (g.base-p)/g.base*.12)); }
+  hist.push(g.base); return hist;
+}
+function makeOrder(){
+  const pool = GOODS.filter(g=>g.base >= 90);
+  const g = pool[Math.floor(Math.random()*pool.length)];
+  const n = g.crafted ? 2 + Math.floor(Math.random()*3) : 3 + Math.floor(Math.random()*6);
+  return {id:g.id, n, client:CLIENTS[Math.floor(Math.random()*CLIENTS.length)],
+          reward: Math.round(itemOf(g.id).price * 1.45) * n, done:false};
+}
 function fresh(){
   const items = {};
-  for(const g of GOODS){
-    // 過去14日分の価格推移を種として生成し、初日からチャートが読めるようにする
-    const hist = []; let p = g.base * (0.85 + Math.random() * 0.3);
-    for(let i=0;i<14;i++){ hist.push(p); p = Math.max(1, p * (1 + (Math.random()-.5)*2*g.vol + (g.base-p)/g.base*.12)); }
-    hist.push(g.base);
-    items[g.id] = {price:g.base, prev:hist[hist.length-2], hold:0, avg:0, hist};
-  }
-  return {day:1, cash:START_CASH, items, news:"港に着いたばかり。まずは市況を見て、安い品を仕入れてみよう。", log:["1日目: 商会を開いた。元手は10,000G。"], done:false};
+  for(const g of GOODS){ const hist = seedHist(g);
+    items[g.id] = {price:g.base, prev:hist[hist.length-2], hold:0, avg:0, hist}; }
+  state = {day:1, cash:START_CASH, items, news:"港に着いたばかり。まずは市況と注文を見て、安い素材を仕入れてみよう。",
+           log:["1日目: 商会を開いた。元手は10,000G。"], done:false, order:null};
+  state.order = makeOrder();
+  return state;
 }
-function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.items) return s; }catch(e){} return fresh(); }
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(s && s.items){
+      state = s;
+      for(const g of GOODS) if(!state.items[g.id]){ const hist = seedHist(g);
+        state.items[g.id] = {price:g.base, prev:hist[hist.length-2], hold:0, avg:0, hist}; }
+      if(!state.order) state.order = makeOrder();
+      return state;
+    }
+  }catch(e){}
+  return fresh();
+}
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 const fmt = n => Math.round(n).toLocaleString("ja-JP") + "G";
 const itemOf = id => state.items[id];
 const goodOf = id => GOODS.find(g=>g.id===id);
-function stockValue(){ return GOODS.reduce((s,g)=>s + itemOf(g.id).hold * itemOf(g.id).price, 0); }
+const buyPrice  = id => itemOf(id).price * (1 + SPREAD);
+const sellPrice = id => itemOf(id).price * (1 - SPREAD);
+function stockValue(){ return GOODS.reduce((s,g)=>s + itemOf(g.id).hold * sellPrice(g.id), 0); }
 function netWorth(){ return state.cash + stockValue(); }
 
 let toastTimer;
@@ -163,38 +250,60 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 1800);
 }
 function addLog(msg){ state.log.unshift(state.day + "日目: " + msg); state.log = state.log.slice(0, 8); }
+function impact(id, deltaQty){ const it = itemOf(id); it.price = Math.max(1, it.price * (1 + deltaQty * 0.004)); }
 
-// 自分の取引が価格を動かす（買い占めで上昇、売り浴びせで下落）
-function impact(id, deltaQty){
-  const it = itemOf(id);
-  it.price = Math.max(1, it.price * (1 + deltaQty * 0.004));
-}
 function buy(id){
-  const it = itemOf(id), g = goodOf(id);
-  const n = Math.min(qty, Math.floor(state.cash / it.price));
+  const it = itemOf(id), g = goodOf(id), bp = buyPrice(id);
+  const n = Math.min(qty, Math.floor(state.cash / bp));
   if(n <= 0){ toast("現金が足りないよ"); return; }
-  const cost = n * it.price;
+  const cost = n * bp;
   it.avg = (it.avg * it.hold + cost) / (it.hold + n);
-  it.hold += n; state.cash -= cost;
-  impact(id, n);
-  addLog(g.name + "を" + n + "個仕入れた（" + fmt(cost) + "）");
+  it.hold += n; state.cash -= cost; impact(id, n);
+  addLog(g.name + "を" + n + "個仕入れた（買値" + fmt(bp) + "×" + n + "＝" + fmt(cost) + "）");
   toast(g.name + " ×" + n + " 仕入れ");
   save(); render();
 }
 function sell(id){
-  const it = itemOf(id), g = goodOf(id);
+  const it = itemOf(id), g = goodOf(id), sp = sellPrice(id);
   const n = Math.min(qty, it.hold);
   if(n <= 0){ toast("在庫がないよ"); return; }
-  const gain = n * it.price, profit = gain - n * it.avg;
+  const gain = n * sp, profit = gain - n * it.avg;
   it.hold -= n; if(it.hold === 0) it.avg = 0;
-  state.cash += gain;
-  impact(id, -n);
-  addLog(g.name + "を" + n + "個売った（" + fmt(gain) + "、損益" + (profit>=0?"+":"") + fmt(profit) + "）");
+  state.cash += gain; impact(id, -n);
+  addLog(g.name + "を" + n + "個売った（売値" + fmt(sp) + "×" + n + "＝" + fmt(gain) + "、損益" + (profit>=0?"+":"") + fmt(profit) + "）");
   toast(g.name + " ×" + n + " 売却 " + (profit>=0?"+":"") + fmt(profit));
   save(); render();
 }
+function craft(outId){
+  const r = RECIPES.find(x=>x.out===outId), g = goodOf(outId);
+  let maxN = qty;
+  for(const [mid, need] of Object.entries(r.needs)) maxN = Math.min(maxN, Math.floor(itemOf(mid).hold / need));
+  if(maxN <= 0){ toast("素材が足りないよ"); return; }
+  let cost = 0;
+  for(const [mid, need] of Object.entries(r.needs)){
+    const mit = itemOf(mid);
+    cost += mit.avg * need * maxN;
+    mit.hold -= need * maxN; if(mit.hold === 0) mit.avg = 0;
+  }
+  const it = itemOf(outId);
+  it.avg = (it.avg * it.hold + cost) / (it.hold + maxN);
+  it.hold += maxN;
+  addLog(g.name + "を" + maxN + "個加工した（素材原価" + fmt(cost) + "、売値" + fmt(sellPrice(outId)) + "/個）");
+  toast(g.name + " ×" + maxN + " 加工できた");
+  save(); render();
+}
+function fulfillOrder(){
+  const o = state.order; if(!o || o.done) return;
+  const it = itemOf(o.id), g = goodOf(o.id);
+  if(it.hold < o.n){ toast(g.name + "が足りないよ"); return; }
+  const cost = it.avg * o.n;
+  it.hold -= o.n; if(it.hold === 0) it.avg = 0;
+  state.cash += o.reward; o.done = true;
+  addLog(o.client + "の注文を納品（" + g.name + "×" + o.n + "、報酬" + fmt(o.reward) + "、損益+" + fmt(o.reward - cost) + "）");
+  toast("納品完了 +" + fmt(o.reward));
+  save(); render();
+}
 
-// NPC市場: 需給で価格が動き、基準価格へ少しずつ戻る。イベントが需給を揺らす
 function nextDay(){
   if(state.done) return;
   state.day++;
@@ -203,13 +312,14 @@ function nextDay(){
   for(const g of GOODS){
     const it = itemOf(g.id);
     it.prev = it.price;
-    const npcFlow = (Math.random() - .5) * 2 * g.vol;          // NPC商人の売買
-    const revert = (g.base - it.price) / g.base * .12;          // 基準への回帰
+    const npcFlow = (Math.random() - .5) * 2 * g.vol;
+    const revert = (g.base - it.price) / g.base * .12;
     const eventFx = (ev.fx[g.id] || 1) - 1;
     it.price = Math.max(1, it.price * (1 + npcFlow + revert + eventFx));
     it.hist.push(it.price); it.hist = it.hist.slice(-30);
   }
-  addLog("市場が動いた。");
+  addLog("市場が動いた。新しい注文が届いている。");
+  state.order = makeOrder();
   if(state.day > GOAL_DAYS){
     state.done = true;
     const w = netWorth();
@@ -244,6 +354,19 @@ function render(){
   document.getElementById("next").disabled = state.done;
   document.getElementById("next").textContent = state.done ? "期間終了" : "翌日へ進む";
 
+  // 注文
+  const o = state.order, og = goodOf(o.id), oit = itemOf(o.id);
+  document.getElementById("order-card").innerHTML =
+    '<div class="label">今日の注文（翌日まで）</div><div class="order" style="margin-top:8px">'
+    + icon(og)
+    + '<div class="info"><div class="title">' + o.client + 'が' + og.name + 'を' + o.n + '個ほしい</div>'
+    + '<div class="meta">報酬 <b style="color:var(--accent)">' + fmt(o.reward) + '</b>（売値で売るより約1.5倍）／ 保有 ' + oit.hold + '個</div></div>'
+    + '<button class="buy" id="fulfill"' + ((o.done || oit.hold < o.n || state.done) ? ' disabled' : '') + '>'
+    + (o.done ? '納品済み' : '納品する') + '</button></div>';
+  const fb = document.getElementById("fulfill");
+  if(fb) fb.addEventListener("click", fulfillOrder);
+
+  // チャート
   const sg = goodOf(selected), si = itemOf(selected);
   const diff = (si.price - si.prev) / si.prev * 100;
   document.getElementById("chart-name").textContent = sg.name + " " + fmt(si.price);
@@ -251,29 +374,55 @@ function render(){
   badge.textContent = (diff>=0?"▲ +":"▼ ") + diff.toFixed(1) + "%";
   badge.className = "badge " + (diff>=0?"up":"down");
   document.getElementById("chart").innerHTML = spark(si.hist);
-  document.getElementById("chart-meta").textContent = "基準価格 " + fmt(sg.base) + " ／ 保有 " + si.hold + "個" + (si.hold? "（平均仕入れ " + fmt(si.avg) + "）" : "");
+  document.getElementById("chart-meta").textContent =
+    "買値 " + fmt(buyPrice(selected)) + " ／ 売値 " + fmt(sellPrice(selected)) +
+    " ／ 基準 " + fmt(sg.base) + " ／ 保有 " + si.hold + "個" +
+    (si.hold ? "（平均原価 " + fmt(si.avg) + "）" : "");
 
-  document.getElementById("items").innerHTML = GOODS.map(g=>{
+  // 市場
+  document.getElementById("items").innerHTML = GOODS.filter(g=>!g.crafted).map(g=>{
     const it = itemOf(g.id);
     const d = (it.price - it.prev) / it.prev * 100;
-    const canBuy = state.cash >= it.price && !state.done;
+    const canBuy = state.cash >= buyPrice(g.id) && !state.done;
     const canSell = it.hold > 0 && !state.done;
     return '<div class="item'+(g.id===selected?' selected':'')+'" data-id="'+g.id+'">'
+      + icon(g)
       + '<div class="info"><div class="name">'+g.name+'</div>'
-      + '<div class="meta">保有 '+it.hold+'個'+(it.hold?' ／ 平均 '+fmt(it.avg):'')+' ／ 基準 '+fmt(g.base)+'</div></div>'
-      + '<div class="price"><div class="p">'+fmt(it.price)+'</div>'
+      + '<div class="meta">保有 '+it.hold+'個'+(it.hold?' ／ 平均原価 '+fmt(it.avg):'')+'</div>'
       + '<span class="badge '+(d>=0?'up':'down')+'">'+(d>=0?'▲ +':'▼ ')+d.toFixed(1)+'%</span></div>'
-      + '<button class="buy" data-buy="'+g.id+'"'+(canBuy?'':' disabled')+'>買う</button>'
-      + '<button class="sell" data-sell="'+g.id+'"'+(canSell?'':' disabled')+'>売る</button>'
+      + '<div class="price"><div class="bs">買値 <b>'+fmt(buyPrice(g.id))+'</b></div>'
+      + '<div class="bs">売値 <b>'+fmt(sellPrice(g.id))+'</b></div></div>'
+      + '<div class="btns"><button class="buy" data-buy="'+g.id+'"'+(canBuy?'':' disabled')+'>買う</button>'
+      + '<button class="sell" data-sell="'+g.id+'"'+(canSell?'':' disabled')+'>売る</button></div>'
       + '</div>';
   }).join("");
 
-  document.querySelectorAll(".item").forEach(el=>el.addEventListener("click",e=>{
+  // 工房
+  document.getElementById("recipes").innerHTML = RECIPES.map(r=>{
+    const g = goodOf(r.out), it = itemOf(r.out);
+    const needsHtml = Object.entries(r.needs).map(([mid, need])=>{
+      const mg = goodOf(mid), have = itemOf(mid).hold;
+      const cls = have >= need ? '' : ' class="lack"';
+      return '<span'+cls+'>' + mg.name + '×' + need + '（保有' + have + '）</span>';
+    }).join(' ＋ ');
+    const matCost = Object.entries(r.needs).reduce((s,[mid,need])=>s + buyPrice(mid)*need, 0);
+    const canCraft = Object.entries(r.needs).every(([mid,need])=>itemOf(mid).hold >= need) && !state.done;
+    return '<div class="recipe" data-id="'+g.id+'">'
+      + icon(g)
+      + '<div class="info"><div class="name">'+g.name+' <span class="label">保有 '+it.hold+'個</span></div>'
+      + '<div class="meta">'+needsHtml+'<br>素材の買値合計 '+fmt(matCost)+' → 売値 <b style="color:var(--accent)">'+fmt(sellPrice(g.id))+'</b></div></div>'
+      + '<div class="btns"><button class="craft" data-craft="'+g.id+'"'+(canCraft?'':' disabled')+'>作る</button>'
+      + '<button class="sell" data-sell="'+g.id+'"'+((it.hold>0 && !state.done)?'':' disabled')+'>売る</button></div>'
+      + '</div>';
+  }).join("");
+
+  document.querySelectorAll(".item,.recipe").forEach(el=>el.addEventListener("click",e=>{
     if(e.target.tagName === "BUTTON") return;
     selected = el.dataset.id; render();
   }));
   document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(b.dataset.buy)));
   document.querySelectorAll("[data-sell]").forEach(b=>b.addEventListener("click",()=>sell(b.dataset.sell)));
+  document.querySelectorAll("[data-craft]").forEach(b=>b.addEventListener("click",()=>craft(b.dataset.craft)));
 }
 
 const seg = document.getElementById("qty-seg");
